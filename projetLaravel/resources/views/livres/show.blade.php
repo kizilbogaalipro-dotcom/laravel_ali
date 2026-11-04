@@ -31,7 +31,7 @@
                 <div class="card-body">
                     <dl class="row">
                         <dt class="col-sm-3"><i class="fas fa-user"></i> Auteur</dt>
-                        <dd class="col-sm-9">{{ $livre->auteur }}</dd>
+                        <dd class="col-sm-9">{{ $livre->auteur?->nom_complet ?? 'Inconnu' }}</dd>
 
                         <dt class="col-sm-3"><i class="fas fa-tag"></i> Catégorie</dt>
                         <dd class="col-sm-9">{{ $livre->categorie->nom ?? 'Non classé' }}</dd>
@@ -47,7 +47,7 @@
                     </dl>
 
                     <h2 class="h5">Résumé</h2>
-                    <p>{!! $livre->resume !!}</p>
+                    <p>{{ $livre->resume }}</p>
                 </div>
             </div>
         </div>

@@ -17,7 +17,7 @@ class LivreFactory extends Factory
     {
         return [
             'titre' => rtrim($this->faker->unique()->sentence(3), '.'),
-            'auteur' => $this->faker->name(),
+            'auteur_id' => \App\Models\Auteur::factory(),
             'annee' => $this->faker->numberBetween(1850, 2025),
             'nb_pages' => $this->faker->numberBetween(80, 900),
             'isbn' => $this->faker->unique()->isbn13(),
