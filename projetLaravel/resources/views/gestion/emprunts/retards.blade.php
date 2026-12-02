@@ -14,7 +14,13 @@
                         <strong>{{ $emprunt->livre->titre }}</strong><br>
                         <small>{{ $emprunt->user->name }}</small>
                     </div>
-                    <span class="badge bg-danger">En retard</span>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-danger">En retard</span>
+                        <form method="POST" action="{{ route('gestion.emprunts.retour', $emprunt) }}">
+                            @csrf
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Enregistrer le retour</button>
+                        </form>
+                    </div>
                 </li>
             @endforeach
         </ul>

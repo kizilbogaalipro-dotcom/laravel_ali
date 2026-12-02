@@ -10,20 +10,38 @@ class ExemplesTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_un_livre_peut_etre_cree_avec_un_titre(): void
+    public function test_un_adherent_peut_emprunter_un_livre_disponible_depuis_sa_fiche(): void
     {
-        $livre = Livre::factory()->create(['titre' => 'Test étudiant']);
+        $livre = Livre::factory()->create();
 
-        $this->assertDatabaseHas('livres', ['titre' => 'Test étudiant']);
-        $this->assertSame('Test étudiant', $livre->titre);
+        $this->actingAs($this->adherent())
+            ->get(route('livres.show', $livre))
+            ->assertOk()
+            ->assertSee('action="'.route('livres.emprunter', $livre).'"', false)
+            ->assertSee('name="_token"', false)
+            ->assertSee('>Emprunter</button>', false);
     }
 
-    public function test_un_livre_peut_etre_affiche_sur_la_fiche(): void
+    public function test_un_visiteur_est_invite_a_se_connecter_pour_emprunter(): void
     {
-        $livre = Livre::factory()->create(['titre' => 'Fiche de test']);
+        $livre = Livre::factory()->create();
 
         $this->get(route('livres.show', $livre))
             ->assertOk()
-            ->assertSee('Fiche de test');
+            ->assertSee('Connectez-vous pour emprunter')
+            ->assertSee('href="'.route('login').'"', false)
+            ->assertDontSee(route('livres.emprunter', $livre));
+    }
+
+    public function test_un_livre_indisponible_ne_propose_pas_de_lien_d_emprunt(): void
+    {
+        $livre = Livre::factory()->indisponible()->create();
+
+        $this->actingAs($this->adherent())
+            ->get(route('livres.show', $livre))
+            ->assertOk()
+            ->assertSee('Emprunté')
+            ->assertDontSee('Emprunter')
+            ->assertDontSee(route('livres.emprunter', $livre));
     }
 }

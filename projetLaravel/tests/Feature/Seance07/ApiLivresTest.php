@@ -29,7 +29,7 @@ class ApiLivresTest extends TestCase
             ->assertOk()
             ->assertJsonCount(3, 'data')
             ->assertJsonStructure([
-                'data' => [['id', 'titre', 'auteur', 'categorie', 'annee', 'disponible']],
+                'data' => [['id', 'titre', 'auteur', 'editeur', 'categorie', 'annee', 'disponible', 'nouveaute']],
                 'links',
                 'meta' => ['current_page', 'total'],
             ]);
@@ -106,12 +106,14 @@ class ApiLivresTest extends TestCase
         $this->postJson('/api/livres', [
             'titre' => 'Vingt mille lieues sous les mers',
             'auteur_id' => $modele->auteur_id,
+            'editeur_id' => $modele->editeur_id,
             'categorie_id' => $modele->categorie_id,
             'annee' => 1870,
             'isbn' => '978-2-253-00630-0',
         ])
             ->assertCreated()
-            ->assertJsonPath('data.titre', 'Vingt mille lieues sous les mers');
+            ->assertJsonPath('data.titre', 'Vingt mille lieues sous les mers')
+            ->assertJsonPath('data.editeur', $modele->editeur->nom);
 
         $this->assertDatabaseHas('livres', ['titre' => 'Vingt mille lieues sous les mers']);
     }
@@ -123,5 +125,55 @@ class ApiLivresTest extends TestCase
         $this->postJson('/api/livres', ['titre' => ''])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['titre', 'auteur_id']);
+    }
+
+    public function test_m5_un_bibliothecaire_peut_obtenir_un_jeton_api(): void
+    {
+        $user = $this->bibliothecaire();
+        $user->forceFill(['password' => bcrypt('secret-long')])->save();
+
+        $this->postJson('/api/jetons', [
+            'email' => $user->email,
+            'password' => 'secret-long',
+            'appareil' => 'Ma ville',
+        ])
+            ->assertCreated()
+            ->assertJsonStructure(['jeton']);
+
+        $this->assertDatabaseHas('personal_access_tokens', [
+            'tokenable_id' => $user->id,
+            'name' => 'Ma ville',
+        ]);
+    }
+
+    public function test_m5_les_identifiants_invalides_retournent_le_meme_message(): void
+    {
+        $user = $this->bibliothecaire();
+        $user->forceFill(['password' => bcrypt('secret-long')])->save();
+
+        $donnees = ['password' => 'faux', 'appareil' => 'Ma ville'];
+        $messageMotDePasse = $this->postJson('/api/jetons', $donnees + ['email' => $user->email])
+            ->assertUnprocessable()
+            ->json('errors.email.0');
+        $messageEmail = $this->postJson('/api/jetons', $donnees + ['email' => 'inconnu@example.test'])
+            ->assertUnprocessable()
+            ->json('errors.email.0');
+
+        $this->assertSame($messageMotDePasse, $messageEmail);
+    }
+
+    public function test_m5_la_delivrance_de_jeton_est_limitee_a_cinq_essais_par_minute(): void
+    {
+        $donnees = [
+            'email' => 'inconnu@example.test',
+            'password' => 'faux',
+            'appareil' => 'Ma ville',
+        ];
+
+        for ($essai = 0; $essai < 5; $essai++) {
+            $this->postJson('/api/jetons', $donnees)->assertUnprocessable();
+        }
+
+        $this->postJson('/api/jetons', $donnees)->assertStatus(429);
     }
 }

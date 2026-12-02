@@ -25,7 +25,7 @@ class CategorieController extends Controller
     {
         $categorie = Categorie::where('slug', $slug)->firstOrFail();
 
-        $livres = $categorie->livres()->with('categorie')->orderBy('titre')->get();
+        $livres = $categorie->livres()->with(['categorie', 'auteur', 'editeur'])->orderBy('titre')->get();
 
         return view('categories.show', [
             'categorie' => $categorie,

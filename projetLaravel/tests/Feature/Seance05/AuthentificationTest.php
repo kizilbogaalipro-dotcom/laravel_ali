@@ -107,6 +107,17 @@ class AuthentificationTest extends TestCase
         $this->actingAs($this->compte('admin'))->get('/gestion/categories')->assertOk();
     }
 
+    public function test_m2_le_lien_de_gestion_est_visible_uniquement_au_personnel(): void
+    {
+        $this->actingAs($this->compte('adherent'))
+            ->get('/')
+            ->assertDontSee(route('gestion.livres.index'));
+
+        $this->actingAs($this->compte('bibliothecaire'))
+            ->get('/')
+            ->assertSee(route('gestion.livres.index'));
+    }
+
     public function test_m2_le_seeder_cree_un_compte_par_role(): void
     {
         $this->seed();
@@ -114,6 +125,8 @@ class AuthentificationTest extends TestCase
         foreach (['admin', 'bibliothecaire', 'adherent'] as $role) {
             $this->assertTrue(User::where('role', $role)->exists(), "Aucun compte « $role » après le seed.");
         }
+
+        $this->assertTrue(Hash::check('password', User::where('role', 'bibliothecaire')->value('password')));
     }
 
     // ── Mission 5.3 🟡 — Inscription d'un adhérent ────────────────

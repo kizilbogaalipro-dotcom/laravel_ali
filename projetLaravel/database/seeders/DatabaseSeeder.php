@@ -16,7 +16,9 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             CategorieSeeder::class,
             AuteurSeeder::class,
+            EditeurSeeder::class,
             LivreSeeder::class,
+            IllustrationsSeeder::class,
         ]);
     }
 }

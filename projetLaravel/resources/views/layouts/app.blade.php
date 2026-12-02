@@ -10,27 +10,15 @@
     {{-- Bootstrap 5 et Font Awesome depuis un CDN : pas de compilation front (npm) nécessaire --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
-    <style>
-        .navbar-brand { font-weight: 600; }
-        .card { transition: transform .2s; }
-        .card:hover { transform: translateY(-3px); }
-
-        /* Couverture dessinée en CSS : la couleur vient de la catégorie (base de données) */
-        .book-cover {
-            height: 220px;
-            display: flex; align-items: center; justify-content: center;
-            color: #fff; font-weight: bold; text-align: center; padding: 20px;
-            background: linear-gradient(135deg, var(--couleur, #6c757d) 0%, #343a40 140%);
-        }
-        .book-title { font-size: 16px; line-height: 1.3; text-shadow: 1px 1px 2px rgba(0,0,0,.4); }
-    </style>
+    <link href="{{ asset('css/bibliotech.css') }}?v={{ filemtime(public_path('css/bibliotech.css')) }}" rel="stylesheet">
 </head>
 <body class="bg-light">
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <nav class="navbar navbar-expand-xxl navbar-dark site-navbar sticky-top">
         <div class="container">
             <a class="navbar-brand" href="{{ route('home') }}">
-                <i class="fas fa-book-open me-2"></i>BiblioTech
+                <span class="brand-mark"><i class="fas fa-book-open"></i></span>
+                <span>BiblioTech</span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
                     aria-label="Ouvrir le menu">
@@ -50,8 +38,32 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('nouveautes.*') ? 'active' : '' }}" href="{{ route('nouveautes.index') }}">
+                            <span class="novelty-mark" aria-hidden="true"><i class="fas fa-star"></i></span>
+                            Nouveautés
+                        </a>
+                    </li>
+                    @auth
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('emprunts.mes') ? 'active' : '' }}"
+                               href="{{ route('emprunts.mes') }}">
+                                <i class="fas fa-bookmark"></i> Mes emprunts
+                            </a>
+                        </li>
+                    @endauth
+                    <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('categories.*') ? 'active' : '' }}" href="{{ route('categories.index') }}">
                             <i class="fas fa-tags"></i> Catégories
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('auteurs.*') ? 'active' : '' }}" href="{{ route('auteurs.index') }}">
+                            <i class="fas fa-user-pen"></i> Auteurs
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('editeurs.*') ? 'active' : '' }}" href="{{ route('editeurs.index') }}">
+                            <i class="fas fa-building"></i> Éditeurs
                         </a>
                     </li>
                     <li class="nav-item">
@@ -64,6 +76,17 @@
                             <i class="fas fa-envelope"></i> Contact
                         </a>
                     </li>
+                    @auth
+                        @if(auth()->user()->isBibliothecaire())
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('gestion.*') ? 'active' : '' }}"
+                                   href="{{ route('gestion.livres.index') }}">
+                                    <i class="fas fa-sliders"></i> Gestion
+                                </a>
+                            </li>
+
+                        @endif
+                    @endauth
                 </ul>
 
                 @auth
@@ -81,7 +104,7 @@
                     </div>
                 @endauth
 
-                <form class="d-flex" action="{{ route('livres.search') }}" method="GET" role="search">
+                <form class="d-flex site-search" action="{{ route('livres.search') }}" method="GET" role="search">
                     <input class="form-control me-2" type="search" name="q" aria-label="Rechercher"
                            placeholder="Titre ou auteur…" value="{{ request('q') }}">
                     <button class="btn btn-outline-light" type="submit" aria-label="Lancer la recherche">
@@ -123,9 +146,9 @@
         @yield('content')
     </main>
 
-    <footer class="bg-dark text-light mt-5">
+    <footer class="site-footer text-light mt-5">
         <div class="container py-4 d-flex flex-wrap justify-content-between gap-2">
-            <span><i class="fas fa-book-open"></i> BiblioTech — médiathèque (projet pédagogique BTS SIO SLAM)</span>
+            <span><i class="fas fa-book-open me-2"></i>BiblioTech — médiathèque (projet pédagogique BTS SIO SLAM)</span>
             <small>Laravel {{ app()->version() }} · PHP {{ PHP_VERSION }}</small>
         </div>
     </footer>

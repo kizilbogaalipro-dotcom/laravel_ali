@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Auteur;
 use App\Models\Categorie;
+use App\Models\Editeur;
 use App\Models\Livre;
 use Illuminate\Database\Seeder;
 
@@ -24,6 +25,20 @@ class LivreSeeder extends Seeder
             'date_naissance' => null,
             'biographie' => null,
         ]);
+        $editeur = fn (string $nom) => Editeur::firstOrCreate(
+            ['nom' => $nom],
+            ['pays' => 'France']
+        );
+        $editeurParCategorie = [
+            'roman' => 'Éditions du Rivage',
+            'science-fiction' => 'Éditions Galaxie',
+            'fantastique' => 'Éditions Galaxie',
+            'policier' => 'Atelier du Livre',
+            'biographie' => 'Maison des Pages',
+            'histoire' => 'Maison des Pages',
+            'informatique' => 'Atelier du Livre',
+            'jeunesse' => 'Éditions du Rivage',
+        ];
 
         $livres = [
             ['Les Misérables', 'Victor', 'Hugo', 1862, 1200, 'roman', true, 'Un chef-d\'œuvre de la littérature française qui suit la vie de Jean Valjean.'],
@@ -48,6 +63,8 @@ class LivreSeeder extends Seeder
             ['Harry Potter à l\'école des sorciers', 'J.K.', 'Rowling', 1997, 320, 'jeunesse', true, 'Un jeune sorcier découvre Poudlard.'],
         ];
 
+        $anneeLaPlusRecente = max(array_column($livres, 3));
+
         foreach ($livres as $i => [$titre, $prenom, $nom, $annee, $pages, $slug, $disponible, $resume]) {
             $auteurId = $auteur($prenom, $nom)->id;
 
@@ -56,10 +73,12 @@ class LivreSeeder extends Seeder
                 [
                     'titre' => $titre,
                     'auteur_id' => $auteurId,
+                    'editeur_id' => $editeur($editeurParCategorie[$slug] ?? 'Maison des Pages')->id,
                     'annee' => $annee,
                     'nb_pages' => $pages,
                     'resume' => $resume,
                     'disponible' => $disponible,
+                    'nouveaute' => $annee === $anneeLaPlusRecente,
                     'categorie_id' => $categorie($slug),
                 ]
             );

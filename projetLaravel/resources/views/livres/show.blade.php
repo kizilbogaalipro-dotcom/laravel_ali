@@ -12,7 +12,13 @@
         <div class="col-md-4 mb-4">
             <div class="card">
                 <div class="book-cover" style="height: 360px; --couleur: {{ $livre->categorie->couleur ?? '#6c757d' }}">
-                    <div class="book-title" style="font-size: 18px;">{{ $livre->titre }}</div>
+                    @if($livre->couverture)
+                        <img class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover"
+                             src="{{ asset('storage/'.$livre->couverture) }}"
+                             alt="Couverture de {{ $livre->titre }}">
+                    @else
+                        <div class="book-title" style="font-size: 18px;">{{ $livre->titre }}</div>
+                    @endif
                 </div>
             </div>
         </div>
@@ -31,7 +37,21 @@
                 <div class="card-body">
                     <dl class="row">
                         <dt class="col-sm-3"><i class="fas fa-user"></i> Auteur</dt>
-                        <dd class="col-sm-9">{{ $livre->auteur?->nom_complet ?? 'Inconnu' }}</dd>
+                        <dd class="col-sm-9">
+                            @if ($livre->auteur)
+                                <span class="d-inline-flex align-items-center gap-2">
+                                    @if($livre->auteur->photo)
+                                        <img class="author-avatar-image" src="{{ asset('storage/'.$livre->auteur->photo) }}"
+                                             alt="Portrait de {{ $livre->auteur->nom_complet }}" loading="lazy">
+                                    @endif
+                                    <a href="{{ route('auteurs.show', $livre->auteur) }}" class="text-decoration-none fw-semibold">
+                                        {{ $livre->auteur->nom_complet }}
+                                    </a>
+                                </span>
+                            @else
+                                Inconnu
+                            @endif
+                        </dd>
 
                         <dt class="col-sm-3"><i class="fas fa-tag"></i> Catégorie</dt>
                         <dd class="col-sm-9">{{ $livre->categorie->nom ?? 'Non classé' }}</dd>
@@ -52,6 +72,19 @@
             </div>
         </div>
     </div>
+
+    @if ($livre->disponible)
+        <div class="mt-4">
+            @auth
+                <form method="POST" action="{{ route('livres.emprunter', $livre) }}">
+                    @csrf
+                    <button type="submit" class="btn btn-primary">Emprunter</button>
+                </form>
+            @else
+                <a href="{{ route('login') }}" class="btn btn-primary">Connectez-vous pour emprunter</a>
+            @endauth
+        </div>
+    @endif
 
     @if ($livresAssocies->isNotEmpty())
         <h2 class="h4 mt-5">Dans la même catégorie</h2>

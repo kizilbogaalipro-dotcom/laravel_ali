@@ -2,9 +2,16 @@
 
 @section('content')
 <div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1>Gestion des livres</h1>
-        <a href="{{ route('gestion.livres.create') }}" class="btn btn-primary">Ajouter un livre</a>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <p class="section-label mb-1">Espace bibliothécaire</p>
+            <h1 class="display-serif fw-bold mb-0">Gestion des livres</h1>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('gestion.auteurs.index') }}" class="btn btn-outline-primary">Gérer les auteurs</a>
+            <a href="{{ route('gestion.editeurs.index') }}" class="btn btn-outline-primary">Gérer les éditeurs</a>
+            <a href="{{ route('gestion.livres.create') }}" class="btn btn-primary">Ajouter un livre</a>
+        </div>
     </div>
 
     <div class="card mb-4">
@@ -32,22 +39,49 @@
                 <tr>
                     <th>Titre</th>
                     <th>Auteur</th>
+                    <th>Éditeur</th>
                     <th>Catégorie</th>
                     <th>Disponibilité</th>
+                    <th>Nouveauté</th>
                     <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach($livres as $livre)
                     <tr>
-                        <td>{{ $livre->titre }}</td>
-                        <td>{{ $livre->auteur?->nom_complet ?? '—' }}</td>
+                        <td>
+                            <span class="d-inline-flex align-items-center gap-2">
+                                @if($livre->couverture)
+                                    <img class="book-cover-thumbnail" src="{{ asset('storage/'.$livre->couverture) }}"
+                                         alt="" loading="lazy">
+                                @endif
+                                <a href="{{ route('gestion.livres.show', $livre) }}">{{ $livre->titre }}</a>
+                            </span>
+                        </td>
+                        <td>
+                            <span class="d-inline-flex align-items-center gap-2">
+                                @if($livre->auteur?->photo)
+                                    <img class="author-avatar-image author-avatar-image-sm"
+                                         src="{{ asset('storage/'.$livre->auteur->photo) }}"
+                                         alt="" loading="lazy">
+                                @endif
+                                {{ $livre->auteur?->nom_complet ?? '—' }}
+                            </span>
+                        </td>
+                        <td>{{ $livre->editeur?->nom ?? '—' }}</td>
                         <td>{{ $livre->categorie?->nom ?? '—' }}</td>
                         <td>
                             @if($livre->disponible)
                                 <span class="badge bg-success">Disponible</span>
                             @else
                                 <span class="badge bg-warning text-dark">Emprunté</span>
+                            @endif
+                        </td>
+                        <td>
+                            @if($livre->nouveaute)
+                                <span class="badge text-bg-warning">En vitrine</span>
+                            @else
+                                <span class="text-muted">—</span>
                             @endif
                         </td>
                         <td>

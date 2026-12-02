@@ -5,9 +5,12 @@ namespace Tests\Feature\Seance03;
 use App\Http\Requests\LivreRequest;
 use App\Models\Auteur;
 use App\Models\Categorie;
+use App\Models\Editeur;
 use App\Models\Livre;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
@@ -29,12 +32,14 @@ class GestionLivresCreationTest extends TestCase
         return array_merge([
             'titre' => 'Le Rouge et le Noir',
             'auteur_id' => Auteur::factory()->create()->id,
+            'editeur_id' => Editeur::factory()->create()->id,
             'categorie_id' => Categorie::factory()->create()->id,
             'annee' => 1830,
             'nb_pages' => 576,
             'isbn' => '978-2-07-041311-9',
             'resume' => 'Julien Sorel veut s\'élever.',
             'disponible' => 1,
+            'nouveaute' => 1,
         ], $surcharge);
     }
 
@@ -72,8 +77,14 @@ class GestionLivresCreationTest extends TestCase
             ->assertOk()
             ->assertSee('name="titre"', false)
             ->assertSee('name="auteur_id"', false)
+            ->assertSee('name="editeur_id"', false)
             ->assertSee('name="categorie_id"', false)
+            ->assertSee('name="nouveaute"', false)
+            ->assertSee('name="couverture"', false)
+            ->assertSee('enctype="multipart/form-data"', false)
             ->assertSee('name="_token"', false);
+
+        $this->assertSame(url('/gestion/livres/create'), route('gestion.livres.create'));
     }
 
     public function test_m2_un_livre_valide_est_enregistre_avec_un_message(): void
@@ -83,7 +94,29 @@ class GestionLivresCreationTest extends TestCase
             ->assertRedirect(route('gestion.livres.index'))
             ->assertSessionHas('success');
 
-        $this->assertDatabaseHas('livres', ['titre' => 'Le Rouge et le Noir', 'isbn' => '978-2-07-041311-9']);
+        $this->assertDatabaseHas('livres', [
+            'titre' => 'Le Rouge et le Noir',
+            'isbn' => '978-2-07-041311-9',
+            'nouveaute' => true,
+        ]);
+    }
+
+    public function test_m2_un_bibliothecaire_peut_ajouter_une_couverture(): void
+    {
+        Storage::fake('public');
+
+        $this->actingAs($this->bibliothecaire())
+            ->post(route('gestion.livres.store'), $this->donneesValides([
+                'couverture' => UploadedFile::fake()->createWithContent(
+                    'couverture.png',
+                    base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC')
+                ),
+            ]))
+            ->assertRedirect(route('gestion.livres.index'));
+
+        $livre = Livre::where('titre', 'Le Rouge et le Noir')->firstOrFail();
+        $this->assertNotNull($livre->couverture);
+        Storage::disk('public')->assertExists($livre->couverture);
     }
 
     public function test_m2_les_donnees_invalides_sont_refusees(): void
@@ -99,6 +132,22 @@ class GestionLivresCreationTest extends TestCase
             ->assertSessionHasErrors(['titre', 'annee', 'auteur_id']);
 
         $this->assertDatabaseCount('livres', 0);
+    }
+
+    public function test_m2_le_formulaire_conserve_les_saisies_et_affiche_les_erreurs(): void
+    {
+        $donnees = $this->donneesValides(['annee' => 1400]);
+
+        $this->actingAs($this->bibliothecaire())
+            ->from(route('gestion.livres.create'))
+            ->followingRedirects()
+            ->post(route('gestion.livres.store'), $donnees)
+            ->assertOk()
+            ->assertSee('value="Le Rouge et le Noir"', false)
+            ->assertSee('value="'.$donnees['auteur_id'].'" selected', false)
+            ->assertSee('value="'.$donnees['categorie_id'].'" selected', false)
+            ->assertSee('is-invalid', false)
+            ->assertSee('invalid-feedback', false);
     }
 
     public function test_m2_l_isbn_doit_etre_unique(): void

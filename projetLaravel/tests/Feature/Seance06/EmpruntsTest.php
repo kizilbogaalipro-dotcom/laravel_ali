@@ -124,7 +124,13 @@ class EmpruntsTest extends TestCase
 
     public function test_m4_mes_emprunts_n_affiche_que_les_miens(): void
     {
+        $this->assertSame(url('/mes-emprunts'), route('emprunts.mes'));
+
         $moi = $this->adherent();
+        $this->actingAs($moi)
+            ->get('/')
+            ->assertSee(route('emprunts.mes'));
+
         $voisin = $this->adherent();
         $this->actingAs($moi)->post(route('livres.emprunter', Livre::factory()->create(['titre' => 'Mon livre'])));
         $this->actingAs($voisin)->post(route('livres.emprunter', Livre::factory()->create(['titre' => 'Livre du voisin'])));
@@ -134,6 +140,24 @@ class EmpruntsTest extends TestCase
             ->assertOk()
             ->assertSee('Mon livre')
             ->assertDontSee('Livre du voisin');
+    }
+
+    public function test_m4_mes_emprunts_signale_un_retard(): void
+    {
+        $adherent = $this->adherent();
+        $livre = Livre::factory()->create(['titre' => 'Livre en retard']);
+        Emprunt::create([
+            'user_id' => $adherent->id,
+            'livre_id' => $livre->id,
+            'emprunte_le' => now()->subDays(30)->toDateString(),
+            'retour_prevu_le' => today()->subDay()->toDateString(),
+        ]);
+
+        $this->actingAs($adherent)
+            ->get(route('emprunts.mes'))
+            ->assertOk()
+            ->assertSee('Livre en retard')
+            ->assertSee('En retard');
     }
 
     public function test_m4_le_bibliothecaire_enregistre_le_retour(): void

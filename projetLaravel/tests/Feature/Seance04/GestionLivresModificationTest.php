@@ -5,6 +5,8 @@ namespace Tests\Feature\Seance04;
 use App\Models\Categorie;
 use App\Models\Livre;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
@@ -55,6 +57,31 @@ class GestionLivresModificationTest extends TestCase
             ->assertSessionHas('success');
 
         $this->assertSame('Candide', $livre->fresh()->titre);
+    }
+
+    public function test_m1_la_couverture_existante_est_conservee_si_aucune_nouvelle_image_n_est_choisie(): void
+    {
+        $livre = Livre::factory()->create(['couverture' => 'couvertures/existante.jpg']);
+
+        $this->actingAs($this->bibliothecaire())
+            ->put(route('gestion.livres.update', $livre), $this->donneesDe($livre))
+            ->assertRedirect(route('gestion.livres.index'));
+
+        $this->assertSame('couvertures/existante.jpg', $livre->fresh()->couverture);
+    }
+
+    public function test_m1_une_couverture_invalide_est_refusee(): void
+    {
+        Storage::fake('public');
+        $livre = Livre::factory()->create();
+
+        $this->actingAs($this->bibliothecaire())
+            ->from(route('gestion.livres.edit', $livre))
+            ->put(route('gestion.livres.update', $livre), $this->donneesDe($livre, [
+                'couverture' => UploadedFile::fake()->create('document.txt', 10, 'text/plain'),
+            ]))
+            ->assertRedirect(route('gestion.livres.edit', $livre))
+            ->assertSessionHasErrors('couverture');
     }
 
     public function test_m1_on_peut_garder_son_propre_isbn_mais_pas_celui_d_un_autre(): void

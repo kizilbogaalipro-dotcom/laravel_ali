@@ -16,12 +16,14 @@ class Livre extends Model
     protected $fillable = [
         'titre',
         'auteur_id',
+        'editeur_id',
         'annee',
         'nb_pages',
         'isbn',
         'resume',
         'couverture',
         'disponible',
+        'nouveaute',
         'categorie_id',
     ];
 
@@ -29,6 +31,7 @@ class Livre extends Model
     {
         return [
             'disponible' => 'boolean',
+            'nouveaute' => 'boolean',
             'annee' => 'integer',
             'nb_pages' => 'integer',
         ];
@@ -40,6 +43,11 @@ class Livre extends Model
     public function auteur(): BelongsTo
     {
         return $this->belongsTo(Auteur::class, 'auteur_id');
+    }
+
+    public function editeur(): BelongsTo
+    {
+        return $this->belongsTo(Editeur::class);
     }
 
     /**

@@ -18,7 +18,13 @@ class Auteur extends Model
         'nationalite',
         'date_naissance',
         'biographie',
+        'photo',
     ];
+
+    protected function casts(): array
+    {
+        return ['date_naissance' => 'date'];
+    }
 
     public function livres(): HasMany
     {

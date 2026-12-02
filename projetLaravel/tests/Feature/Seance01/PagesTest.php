@@ -80,4 +80,17 @@ class PagesTest extends TestCase
         $this->assertTrue(Route::has('categories.show'), 'La route categories.show n\'existe pas.');
         $this->get('/categories/n-existe-pas')->assertNotFound();
     }
+
+    public function test_la_fiche_d_un_livre_affiche_sa_couverture(): void
+    {
+        $livre = Livre::factory()->create([
+            'titre' => 'Le livre illustré',
+            'couverture' => 'demo/livres/illustration.svg',
+        ]);
+
+        $this->get(route('livres.show', $livre))
+            ->assertOk()
+            ->assertSee(asset('storage/demo/livres/illustration.svg'), false)
+            ->assertSee('Couverture de Le livre illustré', false);
+    }
 }

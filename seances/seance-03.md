@@ -1,5 +1,7 @@
 # 3️⃣ Séance 3 — Espace de gestion : lister et ajouter
 
+
+
 > **Durée** 2 h · **Tests** `php artisan test --group=seance-03` · **Fiche de cours** [Contrôleurs resource et validation](../cours/03-resource-validation.md)
 
 ## 🎯 Objectifs

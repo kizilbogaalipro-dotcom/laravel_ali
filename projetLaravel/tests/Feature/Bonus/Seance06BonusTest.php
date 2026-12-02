@@ -29,6 +29,7 @@ class Seance06BonusTest extends TestCase
             ->get(route('gestion.emprunts.retards'))
             ->assertOk()
             ->assertSee('En retard')
+            ->assertSee('Enregistrer le retour')
             ->assertDontSee('Dans les temps');
     }
 }

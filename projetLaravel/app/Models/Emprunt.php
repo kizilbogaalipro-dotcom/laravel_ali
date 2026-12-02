@@ -45,7 +45,7 @@ class Emprunt extends Model
         return $query->whereNull('rendu_le');
     }
 
-    public function scopeRetards(Builder $query): Builder
+    public function scopeEnRetard(Builder $query): Builder
     {
         return $query->whereNull('rendu_le')->whereDate('retour_prevu_le', '<', now()->toDateString());
     }

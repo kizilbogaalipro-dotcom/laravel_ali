@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\VerifierRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->alias(['role' => VerifierRole::class]);
+
         // Codespaces (et la plupart des hébergeurs) placent un proxy HTTPS devant Apache.
         // On fait confiance à ses en-têtes X-Forwarded-* : les URL générées par
         // route() et url() restent en https:// et les formulaires ne sont pas bloqués.

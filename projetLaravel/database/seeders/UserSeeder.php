@@ -17,14 +17,10 @@ class UserSeeder extends Seeder
         ];
 
         foreach ($users as [$name, $email, $role]) {
-            User::updateOrCreate(
-                ['email' => $email],
-                [
-                    'name' => ucfirst($name),
-                    'role' => $role,
-                    'password' => Hash::make('motdepasse-solide'),
-                ]
-            );
+            $user = User::firstOrNew(['email' => $email]);
+            $user->name = ucfirst($name);
+            $user->password = Hash::make('password');
+            $user->forceFill(['role' => $role])->save();
         }
     }
 }
