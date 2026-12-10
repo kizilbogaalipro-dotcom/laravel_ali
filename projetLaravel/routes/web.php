@@ -63,4 +63,3 @@ Route::middleware(['auth', 'role:bibliothecaire,admin'])->prefix('gestion')->nam
 // Page d'erreur 404 personnalisée
 Route::fallback(fn () => response()->view('errors.404', [], 404));
 
-Route::view('/contact', 'contact')->name('contact');
